@@ -82,7 +82,7 @@ const Modal = ({ setDestinations }) => {
     return(
         <>
             <button 
-            className="absolute top-4 left-4 text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2 text-center" 
+            className="text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2 text-center" 
             type="button"
             onClick={() => setModalOpen(true)}>
                 <Plus color="white" size={24} />
