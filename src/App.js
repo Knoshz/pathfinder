@@ -3,7 +3,7 @@ import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import './App.css';
 import Modal from './components/modal';
-import { getCurrentPosition } from './services/api';
+import { Route } from 'lucide-react';
 
 const App = () => {
   const mapRef = useRef();
@@ -19,20 +19,6 @@ const App = () => {
       style: 'mapbox://styles/mapbox/streets-v11', // style URL
       zoom: 12
     });
-
-    // getCurrentPosition().then(data => {
-    //   if(data && data.location) {
-    //     console.log(data)
-    //     const userCoords = [data.location.lng, data.location.lat];       
-    //     new mapboxgl.Marker({ color: "blue" })
-    //     .setLngLat(userCoords)
-    //     .setPopup(new mapboxgl.Popup().setText("Você está aqui"))
-    //     .addTo(mapRef.current);
-    //     mapRef.current.setCenter(userCoords);
-    //   }
-    // });
-
-    
 
     const errorLocation = () => {
       console.log("Não foi possível obter a localização.");
@@ -119,13 +105,16 @@ const App = () => {
   return (
     <div className='relative w-full h-screen'>
       <div id='map-container' ref={mapContainerRef}/>
-      <button 
-        className="absolute top-4 right-4 text-white bg-blue-700 hover:bg-blue-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center" 
-        type="button"
-        onClick={() => calcularRota()}>
+      <div className='absolute top-4 left-4 flex gap-4'> 
+        <Modal setDestinations={setDestinations}/>
+        <button 
+          className="flex items-center gap-2 text-white bg-red-700 hover:bg-red-800 font-medium rounded-lg text-sm px-5 py-2.5 text-center" 
+          type="button"
+          onClick={() => calcularRota()}>
+            <Route />
             Calcular
-      </button>
-      <Modal setDestinations={setDestinations}/>
+        </button>
+      </div>
     </div>
   );
 }
