@@ -17,12 +17,3 @@ export const getCoordinates = async (address) => {
         console.error(error);
     }
 };
-
-// export const getCurrentPosition = async () => {
-//     try {
-//         const response = await axios.post(`${process.env.REACT_APP_GEOLOCATION_API}${process.env.REACT_APP_API_KEY}`);
-//         return response.data;
-//     } catch (error) {
-//         console.error(error);
-//     }
-// };
