@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getCep, getCoordinates } from "../../services/api";
 import { Plus } from 'lucide-react';
+import { toast, Bounce } from "react-toastify";
 
 const Modal = ({ setDestinations }) => {
 
@@ -27,15 +28,15 @@ const Modal = ({ setDestinations }) => {
     };
 
     const fetchCepData = async (cep) => {
-        const data = await getCep(cep); 
-
-        if (cep.length !== 8) {
+        if (!/^\d{8}$/.test(cep)) {
             setForm(prev => ({
-            ...prev,
-            cep: { value: cep, error: "CEP inválido. Deve conter 8 dígitos." }
+                ...prev,
+                cep: { value: cep.value, error: "CEP inválido. Deve conter 8 dígitos." }
             }));
             return;
         }
+
+        const data = await getCep(cep); 
 
         if (data) {
             setForm(prev => ({
@@ -48,17 +49,28 @@ const Modal = ({ setDestinations }) => {
         }
     };
 
+    const getFieldValue = (field) => {
+        return field && field.value !== undefined ? field.value : field;
+    };
+
     const fetchCoordinatesData = async () => {
-        if(!form.cep || !form.logradouro.value || !form.numero || !form.bairro.value || !form.cidade.value || !form.uf.value) {
-            setForm(prev => {
-                const updatedForm = { ...prev };
-                if(!form.cep) updatedForm.cep.error = "CEP é obrigatório.";
-                if(!form.logradouro) updatedForm.logradouro.error = "Logradouro é obrigatório.";
-                if(!form.numero) updatedForm.numero.error = "Número é obrigatório.";
-                if(!form.bairro) updatedForm.bairro.error = "Bairro é obrigatório.";
-                if(!form.cidade) updatedForm.cidade.error = "Cidade é obrigatória.";
-                if(!form.uf) updatedForm.uf.error = "UF é obrigatório.";
-                return updatedForm;
+        if (
+            !getFieldValue(form.cep) ||
+            !getFieldValue(form.logradouro) ||
+            !getFieldValue(form.bairro) ||
+            !getFieldValue(form.cidade) ||
+            !getFieldValue(form.uf)
+        ) {
+            toast.info('Preencha todos os campos obrigatórios.', {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+                transition: Bounce,
             });
             return;
         }
@@ -73,8 +85,19 @@ const Modal = ({ setDestinations }) => {
             ...prev,
             { nome: `${form.logradouro}, ${form.numero}`, coords: [lng, lat] }
             ]);
+
         } else {
-            console.log('No coordinates found for the given address.');
+            toast.info('Nenhuma coordenada encontrada para o endereço informado.', {
+                position: "top-center",
+                autoClose: 5000,
+                hideProgressBar: false,
+                closeOnClick: false,
+                pauseOnHover: true,
+                draggable: true,
+                progress: undefined,
+                theme: "light",
+                transition: Bounce,
+            });
         }
         handleClose();
     };
@@ -108,7 +131,7 @@ const Modal = ({ setDestinations }) => {
                         <div className="p-4 md:p-5 space-y-4">
                             <form>
                                 <div className="flex flex-col gap-1 w-full box-border pb-2">
-                                    <label className="text-gray-700 text-sm">CEP</label>
+                                    <label className="text-gray-700 text-sm">CEP *</label>
                                     <input
                                         type="text"
                                         name="cep"
@@ -121,7 +144,7 @@ const Modal = ({ setDestinations }) => {
                                     {form.cep.error && <p className="text-xs text-red-500">{form.cep.error}</p>}
                                 </div>
                                 <div className="flex flex-col gap-1 w-full box-border pb-2">
-                                    <label className="text-gray-700 text-sm">Logradouro</label>
+                                    <label className="text-gray-700 text-sm">Logradouro *</label>
                                     <input
                                         type="text"
                                         name="logradouro"
@@ -145,7 +168,7 @@ const Modal = ({ setDestinations }) => {
                                     {form.numero.error && <p className="text-xs text-red-500">{form.numero.error}</p>}
                                 </div>
                                 <div className="flex flex-col gap-1 w-full box-border pb-2">
-                                    <label className="text-gray-700 text-sm">Bairro</label>
+                                    <label className="text-gray-700 text-sm">Bairro *</label>
                                     <input
                                         type="text"
                                         name="bairro"
@@ -158,7 +181,7 @@ const Modal = ({ setDestinations }) => {
                                 </div>
                                 <div className="flex gap-4">
                                     <div className="flex flex-col gap-1 w-96 box-border">
-                                        <label className="text-gray-700 text-sm">Cidade</label>
+                                        <label className="text-gray-700 text-sm">Cidade *</label>
                                         <input
                                             type="text"
                                             name="cidade"
@@ -170,7 +193,7 @@ const Modal = ({ setDestinations }) => {
                                         {form.cidade.error && <p className="text-xs text-red-500">{form.cidade.error}</p>}
                                     </div>
                                     <div className="flex flex-col gap-1 w-46 box-border">
-                                        <label className="text-gray-700 text-sm">UF</label>
+                                        <label className="text-gray-700 text-sm">UF *</label>
                                         <input
                                             type="text"
                                             name="uf"
