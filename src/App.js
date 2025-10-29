@@ -4,6 +4,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import './App.css';
 import Modal from './components/modal';
 import { Route } from 'lucide-react';
+import { ToastContainer, toast, Bounce } from "react-toastify";
 
 const App = () => {
   const mapRef = useRef();
@@ -33,29 +34,56 @@ const App = () => {
       .addTo(mapRef.current);
 
       mapRef.current.setCenter(userCoords);
+
+      setDestinations((prev) => [
+        { nome: "Minha localização", coords: userCoords },
+        ...prev.filter((d) => d.nome !== "Minha localização"), // evita duplicar
+      ]);
     };
 
     // Pega sua localização atual
-    navigator.geolocation.getCurrentPosition(successLocation, errorLocation);
+    navigator.geolocation.getCurrentPosition(successLocation, errorLocation, {
+      enableHighAccuracy: true,
+      timeout: 5000,
+      maximumAge: 0,
+    });
 
-    return () => {
-      mapRef.current.remove();
-    }
+    return () => mapRef.current.remove();
   }, []);
 
   useEffect(() => {
-    // Adiciona marcadores dos endereços
-    destinations.forEach(destino => {
-      new mapboxgl.Marker({ color: "red" })
+    if (!mapRef.current) return;
+
+    // Remove marcadores antigos antes de adicionar novos
+    const markerElements = [];
+
+    destinations.forEach((destino, index) => {
+      const color = index === 0 ? "blue" : "red";
+
+      const marker = new mapboxgl.Marker({ color })
         .setLngLat(destino.coords)
         .setPopup(new mapboxgl.Popup().setText(destino.nome))
         .addTo(mapRef.current);
+
+      markerElements.push(marker);
     });
+
+    return () => markerElements.forEach((m) => m.remove());
   }, [destinations]);
 
   const calcularRota = async () => {
   if (destinations.length < 2) {
-    console.error("Precisa de pelo menos 2 destinos");
+    toast.warn('Ops! Você precisa cadastrar pelo menos 2 destinos.', {
+      position: "top-center",
+      autoClose: 5000,
+      hideProgressBar: false,
+      closeOnClick: false,
+      pauseOnHover: true,
+      draggable: true,
+      progress: undefined,
+      theme: "light",
+      transition: Bounce,
+    });
     return;
   }
 
@@ -104,6 +132,7 @@ const App = () => {
 
   return (
     <div className='relative w-full h-screen'>
+      <ToastContainer />
       <div id='map-container' ref={mapContainerRef}/>
       <div className='absolute top-4 left-4 flex gap-4'> 
         <Modal setDestinations={setDestinations}/>
